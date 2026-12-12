@@ -1249,7 +1249,7 @@ fn click_on_backlinks_scrollbar_column_is_bounded_out() {
     );
 }
 
-/// SPEC: "click/Enter opens" a backlink. A click on a listed row
+/// A click or Enter opens a backlink. A click on a listed row
 /// selects it and opens it (focus moves to the content pane); a click
 /// on the panel's border rows keeps the focus-only behavior.
 #[test]

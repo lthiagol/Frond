@@ -145,7 +145,7 @@ pub enum Flow {
 }
 
 /// The display state a vault switch carries from one App to the next (the
-/// list is SPEC's **Vault picker in the app**). At startup it comes from
+/// list is SPEC's **Vault picker**). At startup it comes from
 /// the config and flags, on a switch from [`App::display_state`]; both go
 /// through [`App::apply_display`], except the theme, which `main.rs`
 /// resolves by name.
@@ -2398,7 +2398,7 @@ impl App {
     }
 
     /// `v`: opens the vault picker over the main view (SPEC's **Vault
-    /// picker in the app**).
+    /// picker**).
     pub fn open_vault_picker(&mut self) {
         self.vault_picker = Some(self.vaults.picker(self.vault_root()));
     }

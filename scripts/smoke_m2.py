@@ -27,7 +27,7 @@ COLS, ROWS = 100, 30
 # --- vault copy ----------------------------------------------------------
 VAULT = smoke_tmp.copy_testvault("frond-m2-vault")
 # The long-named note in projects/: its body ends in END-OF-LONG-NOTE, past
-# the screen (docs/TESTVAULT.md, "Layout edge cases").
+# the screen (testvault/projects/).
 LONG = "a-note-with-a-really-long-name-that-must-truncate-in-the-sidebar.md"
 
 # Theme fixtures (scratch dir only): a custom theme (frond TOML format) whose

@@ -8,7 +8,7 @@
 //! quick jumper's subsequence matcher ([`crate::quick::fuzzy_match`]) and
 //! the drawing lives in `ui.rs` ([`crate::ui::draw_vault_picker`]). At
 //! startup `main.rs` drives it in a small event loop of its own, before any
-//! vault is indexed; in the app (`v`, SPEC's **Vault picker in the app**)
+//! vault is indexed; in the app (`v`, SPEC's **Vault picker**)
 //! the [`crate::app::App`] holds it as a popup and `main.rs` does the
 //! switch.
 

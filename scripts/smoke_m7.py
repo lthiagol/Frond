@@ -5,7 +5,7 @@
   filter and pressing Enter opens the chosen vault (its index note on screen);
 - `Esc` in the picker quits with exit status 0;
 - the clean quit records `last-vault`, which preselects on the next start;
-- `v` in the app (SPEC "Vault picker in the app") switches to another
+- `v` in the app (SPEC "Vault picker") switches to another
   vault and back, the left vault's session restored, `last-vault` the one
   open at the quit;
 - with no `[vaults]` and no `vault` key the picker opens on its path
@@ -296,7 +296,7 @@ check(run.wait_exit(), "clean quit, exit status 0")
 # SPEC "Data flow" step 1: no session and no index.md is the no-note state,
 # the sidebar focused; a note opened there is the session's next start.
 # `alpha.md`'s place in the sidebar, and so how many `j` presses reach it:
-# docs/TESTVAULT.md, "Smoke suites".
+# testvault/ (copied, see docs/TESTVAULT.md).
 NOINDEX_SESSION = os.path.join(ROOT, "noindex-session")
 run = Run("--vault", NOINDEX, config=EMPTY_CONFIG, session=NOINDEX_SESSION)
 check(

@@ -213,7 +213,7 @@ open_index_from_sidebar(page=True)
 check(content_has("#nowhere"), "broken link renders as #nowhere")
 check("[[" not in body_text(), "no raw [[...]] in the lower links either")
 
-# [[dup]] from index.md is ambiguous (docs/TESTVAULT.md, Links): the click
+# [[dup]] from index.md is ambiguous (testvault/index.md, docs/dup.md, refs/dup.md): the click
 # must open the disambiguation popup, not guess.
 pos = content_pos_of("dup")
 check(pos is not None, "dup link rendered in the content pane")
@@ -282,7 +282,7 @@ check(
 )
 
 # --- backlinks panel: open, move the selection, open ----------------------
-# index.md's backlinks (docs/TESTVAULT.md, Smoke suites): open the second.
+# index.md's backlinks (testvault/): open the second.
 back_to_index()
 send("b")
 pump(0.4)

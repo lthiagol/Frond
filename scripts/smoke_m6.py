@@ -422,7 +422,7 @@ check(
 )
 
 # --- .base tables in the sidebar tree -------------------------------------
-# dashboards/projects.base: four table views (docs/TESTVAULT.md, Bases).
+# dashboards/projects.base: four table views (testvault/dashboards/projects.base).
 send("f")  # focus the sidebar (tree view)
 pump(0.3)
 check(
