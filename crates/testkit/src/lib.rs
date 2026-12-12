@@ -2,6 +2,9 @@
 //! vault's path and its copy, and a drop-guarded temp directory. What the
 //! sample vault holds: `docs/TESTVAULT.md`.
 
+// Test-only crate: it copies the sample vault (clippy.toml).
+#![allow(clippy::disallowed_methods)]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 

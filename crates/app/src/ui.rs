@@ -2064,7 +2064,7 @@ type HelpEntry = (&'static str, &'static str);
 
 /// Single column, no blank lines between sections. Links & tasks is in the
 /// first screen (the first 27 body rows of a 100x30 terminal).
-const HELP_SECTIONS: &[(&str, &[HelpEntry])] = &[
+pub(crate) const HELP_SECTIONS: &[(&str, &[HelpEntry])] = &[
     (
         "Navigation",
         &[

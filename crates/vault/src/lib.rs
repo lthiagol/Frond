@@ -38,6 +38,9 @@
 //! interaction live in `crates/app`. Reads are unconditional; the only
 //! write path is the guarded checkbox toggle above.
 
+// Tests build their own fixtures; the no-write rule is for the app (clippy.toml).
+#![cfg_attr(test, allow(clippy::disallowed_methods))]
+
 pub mod base;
 pub mod frontmatter;
 pub mod git;

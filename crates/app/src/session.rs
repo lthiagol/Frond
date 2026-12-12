@@ -80,6 +80,7 @@ pub fn within_vault(root: &Path, rel: &str) -> Option<PathBuf> {
 
 /// Temp file + rename in the same directory, so a crash mid-write cannot
 /// leave a truncated file.
+#[allow(clippy::disallowed_methods)] // the app's own state, outside the vault
 fn write_atomic(path: &Path, text: &str) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;

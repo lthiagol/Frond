@@ -7,6 +7,9 @@
 //! vault are sentinels far in the past (`2000-01-01`) and far in the future
 //! (`2999-…`), so no expectation here depends on the real clock.
 
+// Test code (clippy.toml).
+#![allow(clippy::disallowed_methods)]
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 

@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -23,3 +25,8 @@ jobs:
       - run: make clippy
       - run: make test
       - run: make smoke
+      # Tests read or copy the sample vault; none writes into it (docs/TESTVAULT.md).
+      - run: test -z "$(git status --porcelain -- testvault)" || { git status -- testvault; exit 1; }
+      # The vendored engine changes only with its VENDORED.md entry.
+      - if: github.event_name == 'pull_request'
+        run: scripts/check_vendored.sh origin/${{ github.base_ref }}

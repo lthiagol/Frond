@@ -29,11 +29,16 @@
 //! at startup, on `u`, and debounced after watch-triggered reindexes;
 //! git-absent / not-a-repo vaults show no status segment at all.
 
+// Tests build their own fixtures; the no-write rule is for the app (clippy.toml).
+#![cfg_attr(test, allow(clippy::disallowed_methods))]
+
 mod app;
 mod baseview;
 mod builtin_themes;
 mod clipboard;
 mod config;
+#[cfg(test)]
+mod doc_sync;
 mod links;
 mod nav;
 mod outline;
@@ -1245,6 +1250,108 @@ mod tests {
             vault_not_found(&path, &source),
             "vault not found: ~/w (--vault)"
         );
+    }
+
+    /// The production half of a source file (everything before its test
+    /// module).
+    fn production(source: &'static str) -> &'static str {
+        source.split("\nmod tests").next().unwrap()
+    }
+
+    /// One directory check (`is_vault_dir`) for the start and the picker:
+    /// every not-a-vault error is decided by it, and no second filesystem
+    /// test sits beside it to drift.
+    #[test]
+    fn the_start_and_the_picker_share_one_vault_dir_check() {
+        let files = [
+            ("main.rs", production(include_str!("main.rs"))),
+            (
+                "vault_picker.rs",
+                production(include_str!("vault_picker.rs")),
+            ),
+        ];
+        // Tab completion lists subdirectories; it decides no vault.
+        let allowed = [".filter(|entry| entry.path().is_dir())"];
+        for (name, source) in files {
+            let lines: Vec<&str> = source.lines().collect();
+            for (at, line) in lines.iter().enumerate() {
+                let probe = [".is_dir()", ".exists()", ".is_file()", "metadata("]
+                    .iter()
+                    .any(|p| line.contains(p));
+                let in_check = lines[..at]
+                    .last()
+                    .is_some_and(|prev| prev.contains("fn is_vault_dir("));
+                assert!(
+                    !probe || in_check || allowed.contains(&line.trim()),
+                    "{name}:{}: a directory test outside is_vault_dir: {}",
+                    at + 1,
+                    line.trim()
+                );
+                let error_site =
+                    line.contains("vault_not_found(&") || line.contains("\"not a directory: ");
+                if error_site {
+                    let guard = &lines[at.saturating_sub(8)..at];
+                    assert!(
+                        guard.iter().any(|l| l.contains("is_vault_dir(")),
+                        "{name}:{}: a not-a-vault error not decided by is_vault_dir: {}",
+                        at + 1,
+                        line.trim()
+                    );
+                }
+            }
+        }
+        // The same paths, the same answer: the picker's entry Enter, its
+        // typed path Enter and its recent rows all agree with the check
+        // the start uses, and word a refusal the same way.
+        use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+        let enter = || KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
+        let dir = TempDir::new("one-vault-check");
+        let vault = dir.path().join("vault");
+        std::fs::create_dir_all(&vault).unwrap();
+        let file = dir.path().join("file.md");
+        std::fs::write(&file, "x").unwrap();
+        let mut cases = vec![vault.clone(), file.clone(), dir.path().join("gone")];
+        #[cfg(unix)]
+        {
+            let link = |target: &Path, name: &str| {
+                let at = dir.path().join(name);
+                std::os::unix::fs::symlink(target, &at).unwrap();
+                at
+            };
+            cases.push(link(&vault, "to-vault"));
+            cases.push(link(&file, "to-file"));
+            cases.push(link(&dir.path().join("nowhere"), "dangling"));
+        }
+        for path in cases {
+            let ok = is_vault_dir(&path);
+            let entry = vault_picker::VaultEntry::new("v".to_string(), path.clone(), None);
+            let mut picker = vault_picker::PickerState::new(vec![entry], 0);
+            let flow = picker.handle_key(enter());
+            assert_eq!(
+                flow != vault_picker::PickerFlow::Continue,
+                ok,
+                "entry Enter on {}",
+                path.display()
+            );
+            let mut typed = vault_picker::PickerState::new(Vec::new(), 0);
+            for c in path.display().to_string().chars() {
+                typed.handle_key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE));
+            }
+            let flow = typed.handle_key(enter());
+            assert_eq!(
+                flow != vault_picker::PickerFlow::Continue,
+                ok,
+                "typed Enter on {}",
+                path.display()
+            );
+            let recent = vault_picker::with_recent(Vec::new(), std::slice::from_ref(&path), None);
+            assert_eq!(recent.len() == 1, ok, "recent row {}", path.display());
+            if !ok {
+                let refusal = format!("not a directory: {}", path.display());
+                assert_eq!(picker.error.as_deref(), Some(refusal.as_str()));
+                assert_eq!(typed.error.as_deref(), Some(refusal.as_str()));
+            }
+        }
     }
 
     #[test]

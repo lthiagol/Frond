@@ -8,7 +8,7 @@
 # an exported CARGO.
 CARGO ?= $(shell command -v cargo 2>/dev/null || echo $(HOME)/.cargo/bin/cargo)
 
-.PHONY: help build release test smoke fmt clippy check run clean clean-fixtures
+.PHONY: help build release test smoke smoke-suites fmt clippy check run clean clean-fixtures
 
 help:
 	@echo "make build          - debug build"
@@ -31,8 +31,19 @@ test:
 	$(CARGO) test --workspace
 
 # Smokes drive the app via python3 + pyte; `uv run --with pyte` provides pyte
-# on the PATH without a manual install.
+# on the PATH without a manual install. One gate at a time: the suites share
+# one per-user scratch root (scripts/smoke_tmp.py), so a second concurrent
+# run is refused instead of corrupting the first (flock, where available).
+SMOKE_LOCK ?= $${TMPDIR:-/tmp}/frond-smoke-$$(id -u).lock
+
 smoke:
+	@if command -v flock >/dev/null 2>&1; then \
+		flock -n -E 75 "$(SMOKE_LOCK)" $(MAKE) --no-print-directory smoke-suites; rc=$$?; \
+		if [ $$rc -eq 75 ]; then echo "make smoke: another gate holds $(SMOKE_LOCK); one gate at a time" >&2; fi; \
+		exit $$rc; \
+	else $(MAKE) --no-print-directory smoke-suites; fi
+
+smoke-suites:
 	uv run --with pyte $(CARGO) test -p frond --test smoke -- --ignored
 	uv run --with pyte $(CARGO) test -p frond --test smoke_m2 -- --ignored
 	uv run --with pyte $(CARGO) test -p frond --test smoke_m3 -- --ignored

@@ -285,6 +285,7 @@ pub fn write_toggle(
 /// two toggles) writing the same note never share a temp file. The parent
 /// directory is not fsynced after the rename: for a notes viewer, losing the
 /// rename itself in a crash (old content survives intact) is acceptable.
+#[allow(clippy::disallowed_methods)] // the one vault write; see clippy.toml
 fn atomic_replace(path: &Path, bytes: &[u8], perms: fs::Permissions) -> io::Result<()> {
     use std::io::Write;
     let parent = path.parent().unwrap_or_else(|| Path::new("."));

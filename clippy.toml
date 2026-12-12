@@ -1,0 +1,21 @@
+# The app never writes into the vault (AGENTS.md, "Project rules"). These
+# are the filesystem mutators; the two sanctioned writers carry an
+# `#[allow(clippy::disallowed_methods)]`: `vault::tasks::atomic_replace`
+# (the guarded checkbox toggle) and `session::write_atomic` (the app's own
+# state, outside the vault). Test code is exempt at each crate root.
+disallowed-methods = [
+    { path = "std::fs::write", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::File::create", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::File::create_new", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::OpenOptions::open", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::rename", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::copy", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::remove_file", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::remove_dir", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::remove_dir_all", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::create_dir", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::create_dir_all", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::set_permissions", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::fs::hard_link", reason = "the app never writes into the vault; see clippy.toml" },
+    { path = "std::os::unix::fs::symlink", reason = "the app never writes into the vault; see clippy.toml" },
+]
