@@ -10,8 +10,6 @@ Every theme declares whether it is light or dark. The `Shift+T` cycle filters
 on it: `Ctrl+T` moves between all themes, light themes only and dark themes
 only (session only; `theme_rotation` in config.toml sets the startup group).
 
-- **Presets** (`crates/app/src/theme.rs`, `preset_appearance`): `arctic` is
-  light; `forest`, `ocean` and `solarized` are dark.
 - **Built-ins** (`crates/app/src/builtin_themes.rs`): each entry sets
   `appearance: Appearance::Light` or `Dark`. Light: `catppuccin-latte`,
   `dracula-alucard`, `rose-pine-dawn`, `tokyonight-day`. The rest are dark.
@@ -25,9 +23,7 @@ only (session only; `theme_rotation` in config.toml sets the startup group).
   A file without it, or with any other value, is not loaded. It is reported
   as a load error that names the file and the key.
 
-The value must match the theme's `content_bg`: a light theme has a light
-background. The test `declared_appearance_matches_the_background_of_every_theme`
-checks every preset and built-in, so a mislabelled theme fails the suite.
+The value must match the theme's `content_bg` (a test checks presets and built-ins).
 
 ## The keys
 

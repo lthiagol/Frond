@@ -14,23 +14,21 @@ Rendering engine: leaf's markdown module, vendored as a library.
 **Non-goals (v1)**
 
 - ~~Any editing~~ — the one write feature (guarded checkbox toggling)
-  was approved and built post-v1 (see "Guarded writes" below); all other
+  was built post-v1 (see "Guarded writes" below); all other
   editing (free text, renames) remains out of scope.
 - Graph view, canvas, embeds `![[...]]`; `.base` card views, arbitrary
-  formulas, and editing (the table-rendering subset approved in post-v1
-  loop 6 is documented below)
-- Multi-vault support
+  formulas, and editing (the table-rendering subset is documented below)
 
 ## Architecture
 
-Rust workspace, three crates:
+Rust workspace, four crates:
 
 ```
 crates/
   engine/    leaf's src/markdown/ vendored, minimal changes:
              expose ParseResult (styled lines, TOC, link spans, source-line maps),
              add wikilink preprocessing hook
-  vault/     vault model (dependency-free):
+  vault/     vault model (one dependency, regex):
              - index: walk .md files -> path, frontmatter (status, tags, created,
                updated, archived), wikilinks out; backlink map derived
              - resolver: bare-filename -> path map, ambiguity detection
@@ -41,6 +39,7 @@ crates/
              - state: navigation stack, current note + scroll pos, sidebar mode,
                search state, quick-jumper state
              - layout, rendering, keybindings, mouse
+  testkit/   test-only helpers (sample-vault copy, temp dirs)
 ```
 
 ### Data flow
@@ -262,7 +261,7 @@ frontmatter at all — the whole file is body.
   Mouse capture off (`M`) disables it.
 - The **scrollbar's thumb highlights under the mouse**: while the pointer
   is over a bar column, that bar's thumb is painted in `scrollbar_hover_fg`
-  (a new theme role; every theme's value is its accent). The track is
+  (every theme's value is its accent). The track is
   unchanged, and the thumb does not move. Mouse capture off (`M`) disables
   the hover, like every other mouse action.
 
@@ -619,7 +618,7 @@ last shown.
   row's name, the tag view `#tag`). With no heading selected the label
   reads `(no headings)`.
 
-## Guarded writes (post-v1 loop 4)
+## Guarded writes
 
 The app's one write feature: clicking a rendered checkbox glyph (or
 `Enter` on a focused one) cycles the marker `- [ ]` → `- [~]` → `- [x]` →
@@ -651,7 +650,7 @@ the content (before the temp file exists — unreadable metadata refuses
 the write), the temp file is fsynced before the rename, and the existing
 watch/reload + reindex pipeline picks the change up on the next poll.
 
-## `.base` table views (post-v1 loop 6)
+## `.base` table views
 
 Opening a `.base` file (as a CLI argument, or from its row in the sidebar
 tree) renders its first `type: table`
@@ -665,11 +664,11 @@ shared status glyph in the `status` column; `file.name` and
 navigation stack.
 
 Supported filter subset (`crates/vault/src/base.rs`, hand-rolled YAML
-parser — the crate stays dependency-free): `and`/`or` combinators
+parser, no YAML dependency): `and`/`or` combinators
 (nestable) of `file.inFolder(path)`, `file.hasTag(tag)`, property
 equality `prop == value` (quoted strings and bare booleans), inequality
 `prop != value` — an **approved extension beyond Obsidian's documented
-Bases surface** (approved by the orchestrator; needed by the real
+Bases surface** (needed by the real
 GPU-matrix base, where failing open without it would wrongly include
 confirmed root-causes; recorded in `crates/engine/VENDORED.md`), and one date comparison `prop >= today() - "Nd"` over `YYYY-MM-DD` values.
 **Fail-open contract:** unknown filter expressions match everything
@@ -686,20 +685,3 @@ and tabs in indentation (rejected; tabs inside values are tolerated).
 open base file is re-read when its mtime+size stamp changes, and the
 table re-derives from the live index on every vault reindex, so note
 edits move rows between views through the normal watch pipeline.
-
-## Milestones
-
-1. **M1 — Engine**: vendor leaf markdown crate; render a vault index note read-only with watch.
-2. **M2 — Shell**: sidebar tree, status bar, navigation stack + back.
-3. **M3 — Vault**: index (frontmatter/tags/links), wikilink resolution + navigation, backlinks, tag view.
-4. **M4 — Polish**: global search, git sync status + changed-file markers, unresolved-link handling.
-
-All four are shipped. The work after them (each documented in its own
-section above): the guarded checkbox write, the `.base` table views, the
-theme groups, the note margin, the status-bar icon sets, the quick
-jumper, the session memory, and — in 0.6.2 — the scrollbar geometry and
-symbols, and the scroll position in the status bar. In 0.6.5: the
-selection bar (every list panel), the interactive scrollbars (the note
-pane and the list panels) with the thumb's hover highlight, the link
-hover, the regular-expression search with its match-next, the
-line-number gutter, and the vault index's startup warnings.
